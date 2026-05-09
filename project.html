@@ -1,0 +1,737 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeNest - Rental House & Roommate Safety Platform</title>
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif;}
+    body {background: linear-gradient(135deg, rgba(15,23,42,0.65), rgba(30,41,59,0.55)), url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80') center/cover fixed; color:#FFD700; line-height:1.6; backdrop-filter: blur(6px);} 
+    header {background: rgba(17,24,39,0.45); backdrop-filter: blur(14px); border-bottom:1px solid rgba(255,255,255,0.12); padding:15px 40px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:1000;} 
+    header h1 {color:#10b981;}
+    nav a {color:#FFD700; text-decoration:none; margin:0 15px;}
+    nav a:hover {color:#FFA500;}
+    .hero {padding:80px 40px; text-align:center; background: rgba(15,23,42,0.35); backdrop-filter: blur(10px); border-bottom:1px solid rgba(255,255,255,0.08);} 
+    .hero h2 {font-size:48px; margin-bottom:15px;}
+    .hero p {color:#FFE55C; margin-bottom:25px;}
+    .search-bar {display:flex; flex-wrap:wrap; justify-content:center; gap:10px;}
+    .search-bar input, .search-bar select, .search-bar button {
+      padding:12px; border:none; border-radius:8px;
+    }
+    .search-bar button {background:#10b981; color:white; cursor:pointer;}
+    .location-map img {width:100%; border-radius:10px; height:220px; object-fit:cover;}
+    .map-frame {width:100%; height:320px; border:1px solid rgba(255,255,255,0.18); border-radius:12px; overflow:hidden; margin-top:20px;}
+    .section {padding:50px 40px;}
+    .section-title {font-size:32px; margin-bottom:25px; color:#10b981; text-align:center;}
+    .cards {display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px;}
+    .favorite {position:absolute; top:10px; right:10px; font-size:24px; cursor:pointer; color:#ddd;}
+    .favorite.active {color:#ef4444;}
+    .card {background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); border:1px solid rgba(255,255,255,0.12); padding:20px; border-radius:15px; box-shadow:0 8px 24px rgba(0,0,0,0.25); position:relative;} 
+    .card.highlighted {border-color:#34d399; box-shadow:0 12px 30px rgba(16,185,129,0.35);}
+    .card img {width:100%; height:180px; object-fit:cover; border-radius:10px;}
+    .badge {display:inline-block; padding:5px 10px; border-radius:20px; font-size:12px; margin-top:10px;}
+    .verified {background:#10b981;}
+    .warning {background:#ef4444;}
+    .safety {background:#f59e0b;}
+    .filters ul, .legal ul, .safety-list ul {list-style:none; padding:0;}
+    .filters li, .legal li, .safety-list li {background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); border:1px solid rgba(255,255,255,0.1); margin:10px 0; padding:15px; border-radius:10px;} 
+    .roommate-profile {text-align:center;}
+    .roommate-profile img {width:100px; height:100px; border-radius:50%; margin-bottom:10px;}
+    .dashboard {display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px;}
+    .dashboard .stat {background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); border:1px solid rgba(255,255,255,0.1); padding:20px; border-radius:12px; text-align:center;} 
+    .dashboard .stat h3 {color:#10b981;}
+    footer {background: rgba(17,24,39,0.45); backdrop-filter: blur(14px); border-top:1px solid rgba(255,255,255,0.12); text-align:center; padding:20px; margin-top:30px; color:#FFD700;} 
+    .btn {display:inline-block; margin-top:10px; padding:10px 15px; background:#10b981; color:#fff; text-decoration:none; border-radius:8px;}
+    .btn:hover {background:#059669;}
+    .modal {display:none; position:fixed; z-index:2000; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.8); backdrop-filter:blur(10px);}
+    .modal-content {background: rgba(255,255,255,0.95); margin:10% auto; padding:30px; border-radius:15px; width:90%; max-width:500px; color:#1f2937; box-shadow:0 20px 40px rgba(0,0,0,0.3);}
+    .modal-content h3 {color:#10b981; margin-bottom:20px;}
+    .modal-content input, .modal-content textarea, .modal-content select {width:100%; padding:12px; margin:8px 0; border:1px solid #d1d5db; border-radius:8px; font-size:16px;}
+    .modal-content button {background:#10b981; color:white; border:none; padding:12px 20px; border-radius:8px; cursor:pointer; margin:10px 5px 0 0;}
+    .modal-content button:hover {background:#059669;}
+    .close {color:#aaa; float:right; font-size:28px; font-weight:bold; cursor:pointer;}
+    .close:hover {color:#000;}
+    .form-group {margin-bottom:15px;}
+    .form-group label {display:block; margin-bottom:5px; font-weight:bold;}
+    .newsletter {background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); border:1px solid rgba(255,255,255,0.12); padding:20px; border-radius:15px; text-align:center; margin:20px 0;}
+    .newsletter input {padding:10px; border:none; border-radius:8px; margin-right:10px; width:250px;}
+    .newsletter button {background:#10b981; color:white; border:none; padding:10px 15px; border-radius:8px; cursor:pointer;}
+    .review-form {margin-top:20px;}
+    .review-form textarea {width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; margin-bottom:10px;}
+    .review-form button {background:#10b981; color:white; border:none; padding:8px 15px; border-radius:8px; cursor:pointer;}
+    .reviews {margin-top:20px;}
+    .review {background: rgba(255,255,255,0.05); padding:15px; border-radius:10px; margin:10px 0;}
+    .review .rating {color:#f59e0b;}
+    @media(max-width:768px){
+      .hero h2 {font-size:32px;}
+      header {flex-direction:column; gap:10px;}
+      .modal-content {width:95%; margin:20% auto;}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>SafeNest</h1>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#rentals">Rentals</a>
+    <a href="#roommates">Roommates</a>
+    <a href="#safety">Safety</a>
+    <a href="#legal">Legal Help</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h2>Find Safe Homes. Trusted Roommates. Zero Scams.</h2>
+  <p>Your secure rental house and roommate safety platform.</p>
+  <div class="search-bar">
+    <input id="city-input" list="city-list" placeholder="Search City (or leave empty for all)">
+    <datalist id="city-list">
+      <option value="All Cities"></option>
+      <option value="Pune"></option>
+      <option value="Mumbai"></option>
+      <option value="Bangalore"></option>
+      <option value="Delhi"></option>
+      <option value="Hyderabad"></option>
+      <option value="Chennai"></option>
+    </datalist>
+    <select id="budget-select"><option value="">Any Budget</option><option value="5000-10000">₹5000-₹10000</option><option value="10000-20000">₹10000-₹20000</option><option value="20000-30000">₹20000-₹30000</option></select>
+    <select id="type-select"><option value="">Any Type</option><option value="PG">PG</option><option value="Flat">Flat</option><option value="Hostel">Hostel</option></select>
+    <button id="search-button">Search</button>
+    <button onclick="showFavorites()" style="background:#f59e0b;">View Favorites</button>
+    <button onclick="clearFilters()" style="background:#6b7280;">Clear Filters</button>
+  </div>
+  <p id="search-results" style="text-align:center; margin-top:15px; color:#FFD700; font-size:14px;">💡 Tip: Leave city field empty to see rentals from all cities, or search specific cities like "Pune", "Mumbai", etc.</p>
+</section>
+
+<section class="section" id="rentals">
+  <h2 class="section-title">Verified Rental Listings</h2>
+  <div class="cards">
+    <div class="card rental-card" data-city="Pune" data-type="Flat" data-rent="8000">
+      <div class="favorite" onclick="toggleFavorite(this, '1BHK near College')">♡</div>
+      <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80" alt="Modern 1BHK interior">
+      <h3>1BHK near College</h3>
+      <p>Rent: ₹8,000/month</p>
+      <p>Location: Pune, Kothrud</p>
+      <span class="badge verified">Verified Listing</span>
+      <span class="badge safety">Safety Score: 9/10</span>
+      <a href="https://www.google.com/maps/search/Pune+Kothrud" target="_blank" class="btn">View on Map</a>
+      <a href="#" class="btn" onclick="openModal('contactModal')">Contact Owner</a>
+    </div>
+    <div class="card rental-card" data-city="Mumbai" data-type="PG" data-rent="6500">
+      <div class="favorite" onclick="toggleFavorite(this, 'Shared Apartment')">♡</div>
+      <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=800&q=80" alt="Cozy shared apartment">
+      <h3>Shared Apartment</h3>
+      <p>Rent: ₹6,500/month</p>
+      <p>Location: Mumbai, Andheri West</p>
+      <span class="badge verified">Verified Listing</span>
+      <span class="badge warning">Low Scam Risk</span>
+      <a href="https://www.google.com/maps/search/Andheri+West+Mumbai" target="_blank" class="btn">View on Map</a>
+      <a href="#" class="btn" onclick="openModal('contactModal')">Contact Owner</a>
+    </div>
+    <div class="card rental-card" data-city="Bangalore" data-type="Flat" data-rent="12000">
+      <div class="favorite" onclick="toggleFavorite(this, 'Studio Flat')">♡</div>
+      <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80" alt="Studio flat for rent">
+      <h3>Studio Flat</h3>
+      <p>Rent: ₹12,000/month</p>
+      <p>Location: Bangalore, Koramangala</p>
+      <span class="badge verified">Verified Listing</span>
+      <span class="badge safety">Safety Score: 8.8/10</span>
+      <a href="https://www.google.com/maps/search/Koramangala+Bangalore" target="_blank" class="btn">View on Map</a>
+      <a href="#" class="btn" onclick="openModal('contactModal')">Contact Owner</a>
+    </div>
+    <div class="card rental-card" data-city="Delhi" data-type="PG" data-rent="10500">
+      <div class="favorite" onclick="toggleFavorite(this, 'PG for Girls')">♡</div>
+      <img src="https://images.unsplash.com/photo-1560448204-85e69d9aeb76?auto=format&fit=crop&w=800&q=80" alt="PG accommodation">
+      <h3>PG for Girls</h3>
+      <p>Rent: ₹10,500/month</p>
+      <p>Location: Delhi, South Delhi</p>
+      <span class="badge verified">Verified Listing</span>
+      <span class="badge safety">Women-friendly</span>
+      <a href="https://www.google.com/maps/search/South+Delhi" target="_blank" class="btn">View on Map</a>
+      <a href="#" class="btn" onclick="openModal('contactModal')">Contact Owner</a>
+    </div>
+    <div class="card rental-card" data-city="Hyderabad" data-type="Flat" data-rent="11000">
+      <div class="favorite" onclick="toggleFavorite(this, '2BHK Family Flat')">♡</div>
+      <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80" alt="Family flat interior">
+      <h3>2BHK Family Flat</h3>
+      <p>Rent: ₹11,000/month</p>
+      <p>Location: Hyderabad, Gachibowli</p>
+      <span class="badge verified">Verified Listing</span>
+      <span class="badge safety">Perfect for Families</span>
+      <a href="https://www.google.com/maps/search/Gachibowli+Hyderabad" target="_blank" class="btn">View on Map</a>
+      <a href="#" class="btn" onclick="openModal('contactModal')">Contact Owner</a>
+    </div>
+    <div class="card rental-card" data-city="Chennai" data-type="Hostel" data-rent="6500">
+      <div class="favorite" onclick="toggleFavorite(this, 'Hostel Near IT Park')">♡</div>
+      <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80" alt="Hostel room interior">
+      <h3>Hostel Near IT Park</h3>
+      <p>Rent: ₹6,500/month</p>
+      <p>Location: Chennai, OMR</p>
+      <span class="badge verified">Verified Listing</span>
+      <span class="badge safety">Ideal for Professionals</span>
+      <a href="https://www.google.com/maps/search/OMR+Chennai" target="_blank" class="btn">View on Map</a>
+      <a href="#" class="btn" onclick="openModal('contactModal')">Contact Owner</a>
+    </div>
+  </div>
+</section>
+
+<section class="section filters">
+  <h2 class="section-title">Budget & Search Filters</h2>
+  <ul>
+    <li>Search by City</li>
+    <li>Budget Filters</li>
+    <li>Gender-Specific Accommodation</li>
+    <li>Student / Family / Professional Rentals</li>
+    <li>Nearby College / Office</li>
+  </ul>
+</section>
+
+<section class="section" id="locations">
+  <h2 class="section-title">Popular Rental Locations</h2>
+  <div class="cards">
+    <div class="card location-map">
+      <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=80" alt="City rental map overview">
+      <h3>Explore by City</h3>
+      <p>Quickly view available rentals in Pune, Mumbai, Bangalore, and Delhi.</p>
+    </div>
+    <div class="card"><h3>Pune</h3><p>Kothrud, Hinjewadi, Viman Nagar</p></div>
+    <div class="card"><h3>Mumbai</h3><p>Andheri West, Bandra, Kurla</p></div>
+    <div class="card"><h3>Bangalore</h3><p>Koramangala, Indiranagar, Whitefield</p></div>
+    <div class="card"><h3>Delhi</h3><p>South Delhi, Dwarka, Rohini</p></div>
+  </div>
+  <div class="map-frame">
+    <iframe id="location-map-frame" src="https://www.openstreetmap.org/export/embed.html?bbox=68.0%2C6.5%2C98.0%2C35.5&layer=mapnik" style="border:0; width:100%; height:100%;" allowfullscreen="" loading="lazy"></iframe>
+  </div>
+</section>
+
+<section class="section" id="roommates">
+  <h2 class="section-title">Roommate Finder</h2>
+  <div class="cards">
+    <div class="card roommate-profile">
+      <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80" alt="Rahul roommate profile">
+      <h3>Rahul, Student</h3>
+      <p>Budget: ₹4,000</p>
+      <p>Non-Smoker | Clean</p>
+      <span class="badge verified">85% Match</span>
+      <a href="#" class="btn" onclick="openModal('roommateModal')">Connect</a>
+    <div class="card roommate-profile">
+      <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=300&q=80" alt="Priya roommate profile">
+      <h3>Priya, Professional</h3>
+      <p>Budget: ₹7,000</p>
+      <p>Female Only | Verified</p>
+      <span class="badge verified">92% Match</span>
+      <a href="#" class="btn" onclick="openModal('roommateModal')">Connect</a>
+  </div>
+</section>
+
+<section class="section" id="safety">
+  <h2 class="section-title">Safety Dashboard</h2>
+  <div class="cards">
+    <div class="card location-map">
+      <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80" alt="Safety inspection">
+      <h3>Safety Certified</h3>
+      <p>Each rental has safety reviews, CCTV checks, and emergency contacts.</p>
+    </div>
+  </div>
+  <div class="dashboard">
+    <div class="stat"><h3>Area Crime Rate</h3><p>Low</p></div>
+    <div class="stat"><h3>Women Safety Score</h3><p>9.2/10</p></div>
+    <div class="stat"><h3>CCTV Coverage</h3><p>Available</p></div>
+    <div class="stat"><h3>Nearby Police Station</h3><p>1.5 km</p></div>
+  </div>
+</section>
+
+<section class="section safety-list">
+  <h2 class="section-title">Fraud Alerts & Reviews</h2>
+  <ul>
+    <li>Fake Listing Detection Alerts</li>
+    <li>Tenant Reviews & Ratings</li>
+    <li>Owner Verification</li>
+    <li>Neighborhood Reviews</li>
+    <li><a href="#" onclick="reportScam()" style="color:#10b981;">Report Scam Button</a></li>
+  </ul>
+</section>
+
+<section class="section" id="legal">
+  <h2 class="section-title">Legal Guidance</h2>
+  <div class="cards">
+    <div class="card location-map">
+      <img src="https://images.unsplash.com/photo-1555371367-7e6eb2a72e9d?auto=format&fit=crop&w=800&q=80" alt="Legal documents">
+      <h3>Rental Docs Made Easy</h3>
+      <p>Download smart agreements and tenant-rights guides instantly.</p>
+    </div>
+  </div>
+  <div class="legal">
+    <ul>
+      <li><a href="#" onclick="downloadTemplate('rental-agreement')">Rental Agreement Templates</a></li>
+      <li><a href="#" onclick="downloadTemplate('tenant-rights')">Tenant Rights Guide</a></li>
+      <li><a href="#" onclick="downloadTemplate('deposit-tips')">Deposit Safety Tips</a></li>
+      <li><a href="#" onclick="downloadTemplate('rental-checklist')">Checklist Before Renting</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Top 10 Features Included</h2>
+  <div class="cards">
+    <div class="card">1. Search by City</div>
+    <div class="card">2. Budget Filters</div>
+    <div class="card">3. Verified Listings</div>
+    <div class="card">4. Roommate Finder</div>
+    <div class="card">5. Safety Score</div>
+    <div class="card">6. Fraud Alerts</div>
+    <div class="card">7. Reviews</div>
+    <div class="card">8. Contact Owner</div>
+    <div class="card">9. Legal Help</div>
+    <div class="card">10. Responsive Design</div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">User Reviews</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Share Your Experience</h3>
+      <p>Help others make informed decisions by sharing your rental experience.</p>
+      <a href="#" class="btn" onclick="openModal('reviewModal')">Write a Review</a>
+    </div>
+  </div>
+  <div id="reviewsContainer" class="reviews">
+    <!-- Reviews will be loaded here -->
+  </div>
+</section>
+
+<section class="section">
+  <div class="newsletter">
+    <h3>Stay Updated</h3>
+    <p>Get the latest rental listings and safety tips delivered to your inbox.</p>
+    <form id="newsletterForm">
+      <input type="email" id="newsletterEmail" placeholder="Enter your email" required>
+      <button type="submit">Subscribe</button>
+    </form>
+  </div>
+</section>
+
+<script>
+  const cityInput = document.getElementById('city-input');
+  const budgetSelect = document.getElementById('budget-select');
+  const typeSelect = document.getElementById('type-select');
+  const searchButton = document.getElementById('search-button');
+  const mapFrame = document.getElementById('location-map-frame');
+  const searchResults = document.getElementById('search-results');
+  const rentalCards = Array.from(document.querySelectorAll('.rental-card'));
+
+  function parseBudget(value) {
+    if (!value) return null;
+    const parts = value.split('-').map(part => Number(part.replace(/[₹,]/g, '').trim()));
+    return parts.length === 2 ? { low: parts[0], high: parts[1] } : null;
+  }
+
+  function updateMap(city) {
+    const query = city.trim();
+    if (!query) return;
+    const url = `https://www.openstreetmap.org/export/embed.html?query=${encodeURIComponent(query)}&layer=mapnik`;
+    mapFrame.src = url;
+  }
+
+  const FILTER_STORAGE_KEY = 'safeNestFilters';
+
+  function saveFilters() {
+    const currentFilters = {
+      city: cityInput.value,
+      budget: budgetSelect.value,
+      type: typeSelect.value,
+    };
+    localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(currentFilters));
+  }
+
+  function restoreFilters() {
+    const saved = localStorage.getItem(FILTER_STORAGE_KEY);
+    if (!saved) return;
+
+    try {
+      const filters = JSON.parse(saved);
+      if (filters.city !== undefined) cityInput.value = filters.city;
+      if (filters.budget !== undefined) budgetSelect.value = filters.budget;
+      if (filters.type !== undefined) typeSelect.value = filters.type;
+    } catch (error) {
+      console.warn('Could not restore filters', error);
+    }
+  }
+
+  function filterListings() {
+    const cityInputValue = cityInput.value.trim();
+    const city = cityInputValue.toLowerCase();
+    const budget = parseBudget(budgetSelect.value);
+    const type = typeSelect.value.trim().toLowerCase();
+
+    let visibleCount = 0;
+    let matchedCities = new Set();
+
+    rentalCards.forEach((card) => {
+      const cardCity = card.dataset.city.toLowerCase();
+      const cardType = card.dataset.type.toLowerCase();
+      const cardRent = Number(card.dataset.rent);
+
+      // Enhanced city matching logic
+      let matchesCity = false;
+      if (!city || city === 'all cities' || city === '') {
+        matchesCity = true; // Show all cities when no city specified or "All Cities" selected
+      } else {
+        // Support partial matches and case-insensitive search
+        matchesCity = cardCity.includes(city) || card.dataset.city.toLowerCase().includes(city);
+      }
+
+      const matchesType = !type || cardType === type;
+      const matchesBudget = !budget || (cardRent >= budget.low && cardRent <= budget.high);
+      const visible = matchesCity && matchesType && matchesBudget;
+
+      card.style.display = visible ? '' : 'none';
+      card.classList.toggle('highlighted', visible);
+      if (visible) {
+        visibleCount += 1;
+        matchedCities.add(card.dataset.city);
+      }
+    });
+
+    // Update search results with better feedback
+    if (visibleCount > 0) {
+      const cityList = Array.from(matchedCities).join(', ');
+      const cityText = cityInputValue && cityInputValue !== 'All Cities' ? ` in ${cityList}` : ' across all cities';
+      searchResults.textContent = `Showing ${visibleCount} rental${visibleCount === 1 ? '' : 's'}${cityText}`;
+    } else {
+      const searchCriteria = [];
+      if (city && city !== 'all cities') searchCriteria.push(`city: "${cityInputValue}"`);
+      if (type) searchCriteria.push(`type: "${typeSelect.value}"`);
+      if (budget) searchCriteria.push(`budget: ₹${budget.low}-₹${budget.high}`);
+
+      const criteriaText = searchCriteria.length > 0 ? ` for ${searchCriteria.join(', ')}` : '';
+      searchResults.textContent = `No rentals found${criteriaText}. Try adjusting your filters.`;
+    }
+
+    saveFilters();
+  }
+
+  function runSearch() {
+    updateMap(cityInput.value);
+    filterListings();
+  }
+
+  restoreFilters();
+  filterListings();
+  if (cityInput.value.trim() && cityInput.value !== 'All Cities') {
+    updateMap(cityInput.value);
+  }
+
+  searchButton.addEventListener('click', (event) => {
+    event.preventDefault();
+    runSearch();
+  });
+
+  cityInput.addEventListener('input', () => filterListings());
+  cityInput.addEventListener('change', () => {
+    if (cityInput.value === 'All Cities') {
+      cityInput.value = '';
+      filterListings();
+    }
+  });
+  budgetSelect.addEventListener('change', () => filterListings());
+  typeSelect.addEventListener('change', () => filterListings());
+
+  // Modal functions
+  function openModal(modalId) {
+    document.getElementById(modalId).style.display = 'block';
+  }
+
+  function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+  }
+
+  // Contact form handling
+  document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = document.getElementById('contactName').value;
+    const email = document.getElementById('contactEmail').value;
+    const phone = document.getElementById('contactPhone').value;
+    const message = document.getElementById('contactMessage').value;
+
+    // Simulate sending message (in real app, this would send to server)
+    alert(`Message sent successfully!\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nMessage: ${message}`);
+    closeModal('contactModal');
+    this.reset();
+  });
+
+  // Roommate form handling
+  document.getElementById('roommateForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = document.getElementById('roommateName').value;
+    const email = document.getElementById('roommateEmail').value;
+    const budget = document.getElementById('roommateBudget').value;
+    const message = document.getElementById('roommateMessage').value;
+
+    alert(`Roommate request sent!\n\nName: ${name}\nEmail: ${email}\nBudget: ₹${budget}\nMessage: ${message}`);
+    closeModal('roommateModal');
+    this.reset();
+  });
+
+  // Review form handling
+  document.getElementById('reviewForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const rating = document.getElementById('reviewRating').value;
+    const reviewText = document.getElementById('reviewText').value;
+
+    // Save review to localStorage
+    const reviews = JSON.parse(localStorage.getItem('safeNestReviews') || '[]');
+    reviews.push({
+      rating: rating,
+      text: reviewText,
+      date: new Date().toLocaleDateString(),
+      id: Date.now()
+    });
+    localStorage.setItem('safeNestReviews', JSON.stringify(reviews));
+
+    alert('Review submitted successfully!');
+    closeModal('reviewModal');
+    this.reset();
+    displayReviews();
+  });
+
+  // Display reviews
+  function displayReviews() {
+    const reviews = JSON.parse(localStorage.getItem('safeNestReviews') || '[]');
+    const reviewsContainer = document.getElementById('reviewsContainer');
+    if (!reviewsContainer) return;
+
+    reviewsContainer.innerHTML = reviews.map(review => `
+      <div class="review">
+        <div class="rating">${'⭐'.repeat(review.rating)}</div>
+        <p>${review.text}</p>
+        <small>${review.date}</small>
+      </div>
+    `).join('');
+  }
+
+  // Newsletter signup
+  document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('newsletterEmail').value;
+    alert(`Thank you for subscribing! We'll send updates to ${email}`);
+    this.reset();
+  });
+
+  // Initialize reviews display
+  displayReviews();
+
+  // Download template function
+  function downloadTemplate(type) {
+    const templates = {
+      'rental-agreement': {
+        name: 'Rental_Agreement_Template.pdf',
+        content: 'Sample Rental Agreement Template Content...'
+      },
+      'tenant-rights': {
+        name: 'Tenant_Rights_Guide.pdf',
+        content: 'Tenant Rights and Responsibilities Guide...'
+      },
+      'deposit-tips': {
+        name: 'Deposit_Safety_Tips.pdf',
+        content: 'Important Tips for Deposit Protection...'
+      },
+      'rental-checklist': {
+        name: 'Rental_Checklist.pdf',
+        content: 'Complete Checklist Before Renting...'
+      }
+    };
+
+    const template = templates[type];
+    if (template) {
+      // In a real application, this would download actual files
+      // For demo purposes, we'll create a simple text file
+      const blob = new Blob([template.content], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = template.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      alert(`Downloading ${template.name}...`);
+    }
+  }
+
+  // Report scam function
+  function reportScam() {
+    const scamDetails = prompt('Please describe the scam or suspicious activity:');
+    if (scamDetails && scamDetails.trim()) {
+      // In a real application, this would send to authorities
+      alert('Thank you for reporting. We will investigate this matter and take appropriate action.');
+      console.log('Scam report:', scamDetails);
+    }
+  }
+
+  // Toggle favorite function
+  function toggleFavorite(element, propertyName) {
+    const favorites = JSON.parse(localStorage.getItem('safeNestFavorites') || '[]');
+    const isFavorited = element.classList.contains('active');
+
+    if (isFavorited) {
+      // Remove from favorites
+      const index = favorites.indexOf(propertyName);
+      if (index > -1) {
+        favorites.splice(index, 1);
+      }
+      element.classList.remove('active');
+      element.textContent = '♡';
+    } else {
+      // Add to favorites
+      favorites.push(propertyName);
+      element.classList.add('active');
+      element.textContent = '♥';
+    }
+
+    localStorage.setItem('safeNestFavorites', JSON.stringify(favorites));
+  }
+
+  // Load favorites on page load
+  function loadFavorites() {
+    const favorites = JSON.parse(localStorage.getItem('safeNestFavorites') || '[]');
+    document.querySelectorAll('.favorite').forEach(fav => {
+      const propertyName = fav.getAttribute('onclick').match(/'([^']+)'/)[1];
+      if (favorites.includes(propertyName)) {
+        fav.classList.add('active');
+        fav.textContent = '♥';
+      }
+    });
+  }
+
+  // Initialize favorites
+  loadFavorites();
+
+  // Show favorites function
+  function showFavorites() {
+    const favorites = JSON.parse(localStorage.getItem('safeNestFavorites') || '[]');
+    if (favorites.length === 0) {
+      alert('No favorites yet! Click the heart icon on properties to add them to favorites.');
+      return;
+    }
+
+    let message = 'Your Favorite Properties:\n\n';
+    favorites.forEach((fav, index) => {
+      message += `${index + 1}. ${fav}\n`;
+    });
+    alert(message);
+  }
+
+  // Clear filters function
+  function clearFilters() {
+    cityInput.value = '';
+    budgetSelect.value = '';
+    typeSelect.value = '';
+    filterListings();
+    updateMap('');
+    searchResults.textContent = 'Showing all rentals across all cities';
+  }
+
+  // Close modal when clicking outside
+  window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+      event.target.style.display = 'none';
+    }
+  }
+</script>
+
+<!-- Contact Modal -->
+<div id="contactModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal('contactModal')">&times;</span>
+    <h3>Contact Property Owner</h3>
+    <form id="contactForm">
+      <div class="form-group">
+        <label for="contactName">Your Name</label>
+        <input type="text" id="contactName" required>
+      </div>
+      <div class="form-group">
+        <label for="contactEmail">Email</label>
+        <input type="email" id="contactEmail" required>
+      </div>
+      <div class="form-group">
+        <label for="contactPhone">Phone Number</label>
+        <input type="tel" id="contactPhone">
+      </div>
+      <div class="form-group">
+        <label for="contactMessage">Message</label>
+        <textarea id="contactMessage" rows="4" placeholder="I'm interested in this property. Please provide more details." required></textarea>
+      </div>
+      <button type="submit">Send Message</button>
+      <button type="button" onclick="closeModal('contactModal')">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- Roommate Modal -->
+<div id="roommateModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal('roommateModal')">&times;</span>
+    <h3>Connect with Roommate</h3>
+    <form id="roommateForm">
+      <div class="form-group">
+        <label for="roommateName">Your Name</label>
+        <input type="text" id="roommateName" required>
+      </div>
+      <div class="form-group">
+        <label for="roommateEmail">Email</label>
+        <input type="email" id="roommateEmail" required>
+      </div>
+      <div class="form-group">
+        <label for="roommateBudget">Your Budget (₹)</label>
+        <input type="number" id="roommateBudget" placeholder="5000" required>
+      </div>
+      <div class="form-group">
+        <label for="roommateMessage">Introduction</label>
+        <textarea id="roommateMessage" rows="4" placeholder="Tell them about yourself and why you'd be a good roommate." required></textarea>
+      </div>
+      <button type="submit">Send Request</button>
+      <button type="button" onclick="closeModal('roommateModal')">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div id="reviewModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal('reviewModal')">&times;</span>
+    <h3>Write a Review</h3>
+    <form id="reviewForm">
+      <div class="form-group">
+        <label for="reviewRating">Rating</label>
+        <select id="reviewRating" required>
+          <option value="">Select Rating</option>
+          <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+          <option value="4">⭐⭐⭐⭐ Good</option>
+          <option value="3">⭐⭐⭐⭐ Average</option>
+          <option value="2">⭐⭐⭐ Poor</option>
+          <option value="1">⭐ Very Poor</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="reviewText">Your Review</label>
+        <textarea id="reviewText" rows="4" placeholder="Share your experience with this property/platform." required></textarea>
+      </div>
+      <button type="submit">Submit Review</button>
+      <button type="button" onclick="closeModal('reviewModal')">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 SafeNest | Safe Renting Starts Here | <a href="#" onclick="showFavorites()" style="color:#10b981;">Favorites</a> | <a href="#" onclick="openModal('reviewModal')" style="color:#10b981;">Write Review</a></p>
+</footer>
+
+</body>
+</html>
+

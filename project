@@ -1,0 +1,181 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeNest - Rental House & Roommate Safety Platform</title>
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif;}
+    body {background:#0b1120; color:#fff; line-height:1.6;}
+    header {background:#111827; padding:15px 40px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:1000;}
+    header h1 {color:#10b981;}
+    nav a {color:#fff; text-decoration:none; margin:0 15px;}
+    nav a:hover {color:#10b981;}
+    .hero {padding:80px 40px; text-align:center; background:linear-gradient(to right,#0f172a,#1e293b);}
+    .hero h2 {font-size:48px; margin-bottom:15px;}
+    .hero p {color:#cbd5e1; margin-bottom:25px;}
+    .search-bar {display:flex; flex-wrap:wrap; justify-content:center; gap:10px;}
+    .search-bar input, .search-bar select, .search-bar button {
+      padding:12px; border:none; border-radius:8px;
+    }
+    .search-bar button {background:#10b981; color:white; cursor:pointer;}
+    .section {padding:50px 40px;}
+    .section-title {font-size:32px; margin-bottom:25px; color:#10b981; text-align:center;}
+    .cards {display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px;}
+    .card {background:#1e293b; padding:20px; border-radius:15px; box-shadow:0 4px 10px rgba(0,0,0,0.3);}
+    .card img {width:100%; height:180px; object-fit:cover; border-radius:10px;}
+    .badge {display:inline-block; padding:5px 10px; border-radius:20px; font-size:12px; margin-top:10px;}
+    .verified {background:#10b981;}
+    .warning {background:#ef4444;}
+    .safety {background:#f59e0b;}
+    .filters ul, .legal ul, .safety-list ul {list-style:none; padding:0;}
+    .filters li, .legal li, .safety-list li {background:#1e293b; margin:10px 0; padding:15px; border-radius:10px;}
+    .roommate-profile {text-align:center;}
+    .roommate-profile img {width:100px; height:100px; border-radius:50%; margin-bottom:10px;}
+    .dashboard {display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px;}
+    .dashboard .stat {background:#1e293b; padding:20px; border-radius:12px; text-align:center;}
+    .dashboard .stat h3 {color:#10b981;}
+    footer {background:#111827; text-align:center; padding:20px; margin-top:30px; color:#94a3b8;}
+    .btn {display:inline-block; margin-top:10px; padding:10px 15px; background:#10b981; color:#fff; text-decoration:none; border-radius:8px;}
+    @media(max-width:768px){
+      .hero h2 {font-size:32px;}
+      header {flex-direction:column; gap:10px;}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>SafeNest</h1>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#rentals">Rentals</a>
+    <a href="#roommates">Roommates</a>
+    <a href="#safety">Safety</a>
+    <a href="#legal">Legal Help</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h2>Find Safe Homes. Trusted Roommates. Zero Scams.</h2>
+  <p>Your secure rental house and roommate safety platform.</p>
+  <div class="search-bar">
+    <input type="text" placeholder="Search City">
+    <select><option>Budget</option><option>₹5000-₹10000</option><option>₹10000-₹20000</option></select>
+    <select><option>Property Type</option><option>PG</option><option>Flat</option><option>Hostel</option></select>
+    <button>Search</button>
+  </div>
+</section>
+
+<section class="section" id="rentals">
+  <h2 class="section-title">Verified Rental Listings</h2>
+  <div class="cards">
+    <div class="card">
+      <img src="https://via.placeholder.com/400x200" alt="Rental Property">
+      <h3>1BHK near College</h3>
+      <p>Rent: ₹8,000/month</p>
+      <p>Location: Pune</p>
+      <span class="badge verified">Verified Listing</span>
+      <span class="badge safety">Safety Score: 9/10</span>
+      <a href="#" class="btn">Contact Owner</a>
+    </div>
+    <div class="card">
+      <img src="https://via.placeholder.com/400x200" alt="Rental Property">
+      <h3>Shared Apartment</h3>
+      <p>Rent: ₹6,500/month</p>
+      <p>Location: Mumbai</p>
+      <span class="badge verified">Verified Listing</span>
+      <span class="badge warning">Low Scam Risk</span>
+      <a href="#" class="btn">Contact Owner</a>
+    </div>
+  </div>
+</section>
+
+<section class="section filters">
+  <h2 class="section-title">Budget & Search Filters</h2>
+  <ul>
+    <li>Search by City</li>
+    <li>Budget Filters</li>
+    <li>Gender-Specific Accommodation</li>
+    <li>Student / Family / Professional Rentals</li>
+    <li>Nearby College / Office</li>
+  </ul>
+</section>
+
+<section class="section" id="roommates">
+  <h2 class="section-title">Roommate Finder</h2>
+  <div class="cards">
+    <div class="card roommate-profile">
+      <img src="https://via.placeholder.com/100" alt="Roommate">
+      <h3>Rahul, Student</h3>
+      <p>Budget: ₹4,000</p>
+      <p>Non-Smoker | Clean</p>
+      <span class="badge verified">85% Match</span>
+    </div>
+    <div class="card roommate-profile">
+      <img src="https://via.placeholder.com/100" alt="Roommate">
+      <h3>Priya, Professional</h3>
+      <p>Budget: ₹7,000</p>
+      <p>Female Only | Verified</p>
+      <span class="badge verified">92% Match</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="safety">
+  <h2 class="section-title">Safety Dashboard</h2>
+  <div class="dashboard">
+    <div class="stat"><h3>Area Crime Rate</h3><p>Low</p></div>
+    <div class="stat"><h3>Women Safety Score</h3><p>9.2/10</p></div>
+    <div class="stat"><h3>CCTV Coverage</h3><p>Available</p></div>
+    <div class="stat"><h3>Nearby Police Station</h3><p>1.5 km</p></div>
+  </div>
+</section>
+
+<section class="section safety-list">
+  <h2 class="section-title">Fraud Alerts & Reviews</h2>
+  <ul>
+    <li>Fake Listing Detection Alerts</li>
+    <li>Tenant Reviews & Ratings</li>
+    <li>Owner Verification</li>
+    <li>Neighborhood Reviews</li>
+    <li>Report Scam Button</li>
+  </ul>
+</section>
+
+<section class="section" id="legal">
+  <h2 class="section-title">Legal Guidance</h2>
+  <div class="legal">
+    <ul>
+      <li>Rental Agreement Templates</li>
+      <li>Tenant Rights Guide</li>
+      <li>Deposit Safety Tips</li>
+      <li>Checklist Before Renting</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Top 10 Features Included</h2>
+  <div class="cards">
+    <div class="card">1. Search by City</div>
+    <div class="card">2. Budget Filters</div>
+    <div class="card">3. Verified Listings</div>
+    <div class="card">4. Roommate Finder</div>
+    <div class="card">5. Safety Score</div>
+    <div class="card">6. Fraud Alerts</div>
+    <div class="card">7. Reviews</div>
+    <div class="card">8. Contact Owner</div>
+    <div class="card">9. Legal Help</div>
+    <div class="card">10. Responsive Design</div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 SafeNest | Safe Renting Starts Here.</p>
+</footer>
+
+</body>
+</html>
+```
